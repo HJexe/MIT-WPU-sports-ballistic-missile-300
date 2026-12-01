@@ -1,4 +1,11 @@
-import { SportCategory, SportCourt, TimeSlot, CreditRecord, SniperConfig } from '../types';
+import {
+  SportCourt,
+  TimeSlot,
+  CreditRecord,
+  SniperConfig,
+  StudentProfile,
+  ReverseEngineeredEndpoint,
+} from '../types';
 
 export const MIT_COURTS: SportCourt[] = [
   { id: 'badm_c1', name: 'Badminton Court 1 (Indoor Synthetic)', sport: 'badminton', facility: 'Dronacharya Complex - Hall A', capacity: 4 },
@@ -31,41 +38,59 @@ export const TIME_WINDOWS = [
   '20:00-21:00',
 ];
 
-export const DEFAULT_SNIPER_CONFIG: SniperConfig = {
-  collegeEmail: '1292260927.h@mitwpu.edu.in',
-  password: 'Astha@4708',
-  studentPrn: '1292260927',
-  studentName: 'Student (1292260927)',
-  authToken: 'wpu_sess_verified_auth',
-  autoLoginOnExpiry: true,
-  primarySport: 'badminton',
-  preferredCourts: ['badm_c1', 'badm_c2', 'badm_c3'],
-  fallbackSport: 'table_tennis',
-  preferredTimeWindows: ['07:00-08:00', '17:00-18:00', '18:00-19:00'],
-  dropHour: 8,
-  dropMinute: 0,
-  dropSecond: 0,
-  preFireOffsetMs: 250,
-  burstCount: 3,
-  isArmed: true,
-  autoSolveCheck: true,
-  customEndpoint: {
-    url: 'https://sports.mitwpu.edu.in/sports',
-    method: 'POST',
-    headers: {
-      'Next-Action': '4023a0a095970e44402bbb8faabfd30e8756fe3276',
-      'Accept': 'text/x-component',
-      'Content-Type': 'multipart/form-data',
-    },
-    cookieString: 'student_prn=1292260927; email=1292260927.h@mitwpu.edu.in',
-    bodyTemplate: '{"email":"1292260927.h@mitwpu.edu.in","sport":"badminton"}',
-    sourceType: 'preset',
+export const DEFAULT_ENDPOINT_TEMPLATE: ReverseEngineeredEndpoint = {
+  url: 'https://sports.mitwpu.edu.in/api/v1/sports/slots/reserve',
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
   },
+  bodyTemplate: '{"court_id":"badm_c1","time_slot":"17:00-18:00","sport":"badminton"}',
+  sourceType: 'preset',
 };
 
-export const INITIAL_CREDIT_RECORDS: CreditRecord[] = [
+export function createBlankSniperConfig(): SniperConfig {
+  return {
+    collegeEmail: '',
+    password: '',
+    studentPrn: '',
+    studentName: '',
+    authToken: '',
+    autoLoginOnExpiry: true,
+    primarySport: 'badminton',
+    preferredCourts: ['badm_c1', 'badm_c2'],
+    fallbackSport: 'table_tennis',
+    preferredTimeWindows: ['17:00-18:00', '18:00-19:00'],
+    dropHour: 8,
+    dropMinute: 0,
+    dropSecond: 0,
+    preFireOffsetMs: 250,
+    burstCount: 3,
+    isArmed: false,
+    autoSolveCheck: true,
+    customEndpoint: {
+      ...DEFAULT_ENDPOINT_TEMPLATE,
+      headers: { ...DEFAULT_ENDPOINT_TEMPLATE.headers },
+    },
+  };
+}
+
+export function createBlankProfile(label = 'Student Profile 1'): StudentProfile {
+  return {
+    id: `prof-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    label,
+    createdAt: new Date().toISOString(),
+    config: createBlankSniperConfig(),
+    creditRecords: [],
+    hasTestedSandbox: false,
+    hasExportedScript: false,
+  };
+}
+
+// Optional sample records users can load into an empty ledger for previewing
+export const SAMPLE_CREDIT_RECORDS: CreditRecord[] = [
   {
-    id: 'cred-1',
+    id: 'sample-1',
     bookingRef: 'WPU-SP-89412',
     sport: 'badminton',
     courtName: 'Badminton Court 1',
@@ -74,10 +99,10 @@ export const INITIAL_CREDIT_RECORDS: CreditRecord[] = [
     hours: 1.0,
     status: 'attended',
     verifiedByFaculty: true,
-    notes: 'Biometric swipe verified at Dronacharya turnstile',
+    notes: 'Sample verified session at Dronacharya turnstile',
   },
   {
-    id: 'cred-2',
+    id: 'sample-2',
     bookingRef: 'WPU-SP-89104',
     sport: 'badminton',
     courtName: 'Badminton Court 2',
@@ -88,7 +113,7 @@ export const INITIAL_CREDIT_RECORDS: CreditRecord[] = [
     verifiedByFaculty: true,
   },
   {
-    id: 'cred-3',
+    id: 'sample-3',
     bookingRef: 'WPU-SP-88761',
     sport: 'table_tennis',
     courtName: 'Table Tennis Table 1',
@@ -99,173 +124,7 @@ export const INITIAL_CREDIT_RECORDS: CreditRecord[] = [
     verifiedByFaculty: true,
   },
   {
-    id: 'cred-4',
-    bookingRef: 'WPU-SP-88339',
-    sport: 'badminton',
-    courtName: 'Badminton Court 1',
-    date: '2026-10-18',
-    timeSlot: '17:00-18:00',
-    hours: 1.0,
-    status: 'attended',
-    verifiedByFaculty: true,
-  },
-  {
-    id: 'cred-5',
-    bookingRef: 'WPU-SP-87910',
-    sport: 'gym',
-    courtName: 'Fitness & Cardio Studio',
-    date: '2026-10-16',
-    timeSlot: '07:00-08:00',
-    hours: 1.0,
-    status: 'attended',
-    verifiedByFaculty: true,
-  },
-  {
-    id: 'cred-6',
-    bookingRef: 'WPU-SP-87420',
-    sport: 'badminton',
-    courtName: 'Badminton Court 3',
-    date: '2026-10-14',
-    timeSlot: '18:00-19:00',
-    hours: 1.0,
-    status: 'attended',
-    verifiedByFaculty: true,
-  },
-  {
-    id: 'cred-7',
-    bookingRef: 'WPU-SP-87002',
-    sport: 'table_tennis',
-    courtName: 'Table Tennis Table 2',
-    date: '2026-10-12',
-    timeSlot: '17:00-18:00',
-    hours: 1.0,
-    status: 'attended',
-    verifiedByFaculty: true,
-  },
-  {
-    id: 'cred-8',
-    bookingRef: 'WPU-SP-86511',
-    sport: 'badminton',
-    courtName: 'Badminton Court 4',
-    date: '2026-10-10',
-    timeSlot: '06:00-07:00',
-    hours: 1.0,
-    status: 'attended',
-    verifiedByFaculty: true,
-  },
-  {
-    id: 'cred-9',
-    bookingRef: 'WPU-SP-86094',
-    sport: 'badminton',
-    courtName: 'Badminton Court 2',
-    date: '2026-10-08',
-    timeSlot: '17:00-18:00',
-    hours: 1.0,
-    status: 'attended',
-    verifiedByFaculty: true,
-  },
-  {
-    id: 'cred-10',
-    bookingRef: 'WPU-SP-85610',
-    sport: 'swimming',
-    courtName: 'Swimming Pool (25m)',
-    date: '2026-10-05',
-    timeSlot: '07:00-08:00',
-    hours: 1.0,
-    status: 'attended',
-    verifiedByFaculty: true,
-  },
-  {
-    id: 'cred-11',
-    bookingRef: 'WPU-SP-85123',
-    sport: 'badminton',
-    courtName: 'Badminton Court 1',
-    date: '2026-10-03',
-    timeSlot: '18:00-19:00',
-    hours: 1.0,
-    status: 'attended',
-    verifiedByFaculty: true,
-  },
-  {
-    id: 'cred-12',
-    bookingRef: 'WPU-SP-84801',
-    sport: 'table_tennis',
-    courtName: 'Table Tennis Table 3',
-    date: '2026-09-30',
-    timeSlot: '17:00-18:00',
-    hours: 1.0,
-    status: 'attended',
-    verifiedByFaculty: true,
-  },
-  {
-    id: 'cred-13',
-    bookingRef: 'WPU-SP-84400',
-    sport: 'badminton',
-    courtName: 'Badminton Court 2',
-    date: '2026-09-28',
-    timeSlot: '07:00-08:00',
-    hours: 1.0,
-    status: 'attended',
-    verifiedByFaculty: true,
-  },
-  {
-    id: 'cred-14',
-    bookingRef: 'WPU-SP-83991',
-    sport: 'squash',
-    courtName: 'Squash Court 1',
-    date: '2026-09-25',
-    timeSlot: '18:00-19:00',
-    hours: 1.0,
-    status: 'attended',
-    verifiedByFaculty: true,
-  },
-  {
-    id: 'cred-15',
-    bookingRef: 'WPU-SP-83540',
-    sport: 'badminton',
-    courtName: 'Badminton Court 1',
-    date: '2026-09-22',
-    timeSlot: '17:00-18:00',
-    hours: 1.0,
-    status: 'attended',
-    verifiedByFaculty: true,
-  },
-  {
-    id: 'cred-16',
-    bookingRef: 'WPU-SP-83100',
-    sport: 'badminton',
-    courtName: 'Badminton Court 3',
-    date: '2026-09-18',
-    timeSlot: '18:00-19:00',
-    hours: 1.0,
-    status: 'attended',
-    verifiedByFaculty: true,
-  },
-  {
-    id: 'cred-17',
-    bookingRef: 'WPU-SP-82600',
-    sport: 'table_tennis',
-    courtName: 'Table Tennis Table 1',
-    date: '2026-09-15',
-    timeSlot: '17:00-18:00',
-    hours: 1.0,
-    status: 'attended',
-    verifiedByFaculty: true,
-  },
-  {
-    id: 'cred-18',
-    bookingRef: 'WPU-SP-82100',
-    sport: 'badminton',
-    courtName: 'Badminton Court 2',
-    date: '2026-09-12',
-    timeSlot: '07:00-08:00',
-    hours: 1.0,
-    status: 'attended',
-    verifiedByFaculty: true,
-  },
-  // Upcoming confirmed bookings secured previously:
-  {
-    id: 'cred-up-1',
+    id: 'sample-4',
     bookingRef: 'WPU-SP-90114',
     sport: 'badminton',
     courtName: 'Badminton Court 1',
@@ -274,55 +133,36 @@ export const INITIAL_CREDIT_RECORDS: CreditRecord[] = [
     hours: 1.0,
     status: 'upcoming',
     verifiedByFaculty: false,
-    notes: 'Sniped successfully in 78ms',
-  },
-  {
-    id: 'cred-up-2',
-    bookingRef: 'WPU-SP-90250',
-    sport: 'table_tennis',
-    courtName: 'Table Tennis Table 2',
-    date: '2026-10-31',
-    timeSlot: '18:00-19:00',
-    hours: 1.0,
-    status: 'upcoming',
-    verifiedByFaculty: false,
-    notes: 'Sniped successfully in 91ms',
+    notes: 'Sample upcoming booking',
   },
 ];
 
 export function generateInitialSlots(): TimeSlot[] {
   const slots: TimeSlot[] = [];
-  const today = '2026-10-30';
-  const tomorrow = '2026-10-31';
+  const today = new Date().toISOString().split('T')[0];
+  const tomorrowDate = new Date();
+  tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+  const tomorrow = tomorrowDate.toISOString().split('T')[0];
 
-  [today, tomorrow].forEach((date) => {
-    MIT_COURTS.forEach((court) => {
-      TIME_WINDOWS.forEach((win) => {
+  [today, tomorrow].forEach((date, dateIdx) => {
+    MIT_COURTS.forEach((court, courtIdx) => {
+      TIME_WINDOWS.forEach((win, winIdx) => {
         const [startTime, endTime] = win.split('-');
         const isEvening = startTime.startsWith('17') || startTime.startsWith('18') || startTime.startsWith('19');
         const isBadminton = court.sport === 'badminton';
 
-        // High demand slots book out fast or are full
+        // Deterministic availability mix so UI looks realistic without pre-claiming slots for a hardcoded user
         let status: TimeSlot['status'] = 'available';
-        let booked = Math.floor(Math.random() * (court.capacity + 1));
+        let booked = (courtIdx + winIdx + dateIdx) % (court.capacity + 1);
 
         if (isBadminton && isEvening) {
           booked = court.capacity;
           status = 'full';
         } else if (booked >= court.capacity) {
+          booked = court.capacity;
           status = 'full';
         } else if (booked >= court.capacity - 1) {
           status = 'filling_fast';
-        }
-
-        // Tag user's already booked upcoming slot
-        if (date === today && court.id === 'badm_c1' && win === '17:00-18:00') {
-          status = 'booked_by_user';
-          booked = court.capacity;
-        }
-        if (date === tomorrow && court.id === 'tt_t2' && win === '18:00-19:00') {
-          status = 'booked_by_user';
-          booked = court.capacity;
         }
 
         slots.push({

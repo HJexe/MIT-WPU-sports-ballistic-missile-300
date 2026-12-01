@@ -11,7 +11,7 @@ export interface SportCourt {
   id: string;
   name: string;
   sport: SportCategory;
-  facility: string; // e.g. "Dronacharya Sports Complex - Floor 2"
+  facility: string;
   capacity: number;
 }
 
@@ -41,24 +41,31 @@ export interface ReverseEngineeredEndpoint {
 }
 
 export interface SniperConfig {
-  collegeEmail: string; // e.g. "hrishiraj.nagawade@mitwpu.edu.in"
-  password?: string;
+  collegeEmail: string;
+  password?: string; // Volatile in-memory only; never persisted to localStorage
   studentPrn: string;
   studentName: string;
-  authToken: string;
-  autoLoginOnExpiry: boolean; // Auto re-authenticates if session logs out on login page
+  authToken: string; // Volatile in-memory only; never persisted to localStorage
+  autoLoginOnExpiry: boolean;
   primarySport: SportCategory;
-  preferredCourts: string[]; // Court IDs
+  preferredCourts: string[];
   fallbackSport: SportCategory | 'none';
-  preferredTimeWindows: string[]; // e.g. ["06:00-07:00", "17:00-18:00", "18:00-19:00"]
-  dropHour: number; // e.g. 8 for 08:00 AM
+  preferredTimeWindows: string[];
+  dropHour: number;
   dropMinute: number;
   dropSecond: number;
-  preFireOffsetMs: number; // e.g. 250ms before drop
-  burstCount: number; // e.g. 3 concurrent requests
+  preFireOffsetMs: number;
+  burstCount: number;
   isArmed: boolean;
   autoSolveCheck: boolean;
   customEndpoint?: ReverseEngineeredEndpoint;
+}
+
+export interface VolatileSessionSecrets {
+  password: string;
+  authToken: string;
+  cookieString: string;
+  sensitiveHeaders: Record<string, string>;
 }
 
 export interface CreditRecord {
@@ -72,6 +79,16 @@ export interface CreditRecord {
   status: 'attended' | 'upcoming' | 'missed' | 'cancelled';
   verifiedByFaculty: boolean;
   notes?: string;
+}
+
+export interface StudentProfile {
+  id: string;
+  label: string;
+  createdAt: string;
+  config: SniperConfig; // Stored without sensitive credentials/tokens
+  creditRecords: CreditRecord[];
+  hasTestedSandbox: boolean;
+  hasExportedScript: boolean;
 }
 
 export interface AuditLogItem {
